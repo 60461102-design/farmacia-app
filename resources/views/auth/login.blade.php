@@ -102,9 +102,7 @@
         </div>
 
         <div class="col-lg-7 d-none d-lg-block">
-            <div
-                id="auth-right"
-                style="background-image: url('{{ asset('assets/compiled/png/4853433.png') }}'), linear-gradient(135deg, #0b0b0f, #4c1d95 52%, #8b5cf6);">
+            <div id="auth-right">
                 <div class="auth-right-content">
                     <span class="auth-right-pill">Farmacia · Confianza · Vitalidad</span>
                     <img src="{{ asset('assets/images/logo-farmacia.jpg') }}" alt="Logo {{ config('app.name', 'Farmacia') }}">

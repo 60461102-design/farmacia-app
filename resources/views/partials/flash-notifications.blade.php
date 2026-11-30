@@ -33,6 +33,12 @@
         $flashNotifications[] = [
             'icon' => $icon,
             'message' => $message,
+            'iconColor' => match ($icon) {
+                'success' => '#6d28d9',
+                'error' => '#0b0b0f',
+                'warning' => '#8b5cf6',
+                default => '#4c1d95',
+            },
         ];
     }
 @endphp
@@ -45,6 +51,7 @@
                 await Swal.fire({
                     position: 'top-end',
                     icon: notification.icon,
+                    iconColor: notification.iconColor,
                     title: notification.message,
                     showConfirmButton: false,
                     timer: 5000,
