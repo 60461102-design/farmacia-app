@@ -163,3 +163,7 @@ Route::middleware('auth')
         Route::put('/{producto}', 'update')->name('update');
         Route::delete('/{producto}', 'destroy')->name('destroy');
     });
+Route::get('/cargar-datos', function () {
+    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+    return 'Listo, datos cargados';
+});
