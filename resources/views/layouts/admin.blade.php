@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') - {{ config('app.name', 'Farmacia') }}</title>
     
-    <link rel="shortcut icon" href="{{ asset('./assets/compiled/svg/favicon.svg') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('assets/images/logo-farmacia.jpg') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ asset('assets/compiled/css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/compiled/css/app-dark.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/compiled/css/iconly.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/compiled/css/auth.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/extensions/sweetalert2/sweetalert2.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/farmacia-theme.css') }}">
 </head>
 
 <body>
@@ -23,7 +24,9 @@
                 <div class="sidebar-header position-relative">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="logo">
-                            <a href="#"><img src="{{ asset('assets/compiled/svg/logo.svg') }}" alt="Logo"></a>
+                            <a href="{{ route('home') }}" aria-label="Ir al inicio">
+                                <img src="{{ asset('assets/images/logo-farmacia.jpg') }}" alt="Logo Farmacia" class="sidebar-logo-img">
+                            </a>
                         </div>
                         <div class="theme-toggle d-flex gap-2 align-items-center mt-2">
                             <i class="bi bi-sun-fill fs-5"></i>
@@ -36,6 +39,11 @@
                         <div class="sidebar-toggler x">
                             <a href="#" class="sidebar-hide d-xl-none d-block"><i class="bi bi-x bi-middle"></i></a>
                         </div>
+                    </div>
+
+                    <div class="sidebar-brand-copy">
+                        <span class="sidebar-brand-name">Confianza Farmacéutica</span>
+                        <p class="sidebar-tagline">Tú te sentirás vivaz con la confianza farmacéutica.</p>
                     </div>
                 </div>
                 

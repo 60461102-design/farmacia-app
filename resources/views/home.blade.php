@@ -9,7 +9,7 @@
 @endphp
 
 <style>
-    .dashboard-shell { --ink:#1d2b4f; --muted:#718096; --line:#e9edf5; }
+    .dashboard-shell { --ink:#0b0b0f; --muted:#6b7280; --line:#e9d5ff; --violet:#6d28d9; --violet-dark:#4c1d95; --violet-soft:#f7f4ff; }
     .dashboard-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
     .dashboard-heading h3 { margin:0; color:var(--ink); font-weight:800; }
     .dashboard-heading p { margin:.25rem 0 0; color:var(--muted); }
@@ -20,10 +20,10 @@
     .metric-card .metric-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:8px; font-size:1.1rem; }
     .metric-card h2 { margin:.8rem 0 .15rem; color:var(--ink); font-size:1.75rem; font-weight:800; }
     .metric-card p { margin:0; color:var(--muted); font-size:.875rem; }
-    .icon-blue { background:#edf3ff; color:#3f62dd; }
-    .icon-green { background:#eaf8f1; color:#23896a; }
-    .icon-orange { background:#fff4e8; color:#c77d27; }
-    .icon-red { background:#fdeeee; color:#d45a5a; }
+    .icon-blue { background:#ede9fe; color:#6d28d9; }
+    .icon-green { background:#0b0b0f; color:#ffffff; }
+    .icon-orange { background:#f7f4ff; color:#4c1d95; }
+    .icon-red { background:#0b0b0f; color:#c4b5fd; }
     .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr); gap:1rem; margin-top:1rem; }
     .dashboard-panel { border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(31,45,61,.04); }
     .panel-header { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:1rem 1.1rem; border-bottom:1px solid var(--line); }
@@ -32,21 +32,21 @@
     .category-row:last-child { border-bottom:0; }
     .category-name { color:var(--ink); font-size:.875rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .category-track { height:8px; overflow:hidden; border-radius:4px; background:#eff2f7; }
-    .category-fill { height:100%; border-radius:4px; background:#5570de; }
+    .category-fill { height:100%; border-radius:4px; background:linear-gradient(90deg, #6d28d9, #4c1d95); }
     .category-value { color:var(--muted); font-size:.8rem; text-align:right; }
     .quick-grid { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; padding:1rem; }
     .quick-link { min-height:82px; display:flex; flex-direction:column; justify-content:center; gap:.45rem; border:1px solid var(--line); border-radius:8px; color:var(--ink); text-decoration:none; padding:.75rem; transition:.15s ease; }
-    .quick-link i { color:#5570de; font-size:1.15rem; }
+    .quick-link i { color:var(--violet); font-size:1.15rem; }
     .quick-link span { font-size:.82rem; font-weight:700; }
-    .quick-link:hover { border-color:#b9c6f3; background:#f8faff; color:var(--ink); transform:translateY(-1px); }
+    .quick-link:hover { border-color:var(--violet); background:var(--violet-soft); color:var(--violet-dark); transform:translateY(-1px); }
     .inventory-table { width:100%; border-collapse:collapse; }
     .inventory-table th { color:var(--muted); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:.75rem 1.1rem; border-bottom:1px solid var(--line); }
     .inventory-table td { padding:.82rem 1.1rem; border-bottom:1px solid #f1f3f7; color:var(--ink); font-size:.875rem; }
     .inventory-table tr:last-child td { border-bottom:0; }
     .stock-badge { display:inline-block; min-width:48px; border-radius:6px; padding:.25rem .45rem; text-align:center; font-size:.75rem; font-weight:700; }
-    .stock-ok { background:#eaf8f1; color:#23896a; }
-    .stock-low { background:#fff4e8; color:#b86b1f; }
-    .stock-empty { background:#fdeeee; color:#c84e4e; }
+    .stock-ok { background:#ede9fe; color:#4c1d95; }
+    .stock-low { background:#f7f4ff; color:#6d28d9; }
+    .stock-empty { background:#0b0b0f; color:#ffffff; }
     @media (max-width:1199px) { .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:767px) { .dashboard-heading { align-items:flex-start; flex-direction:column; } .dashboard-grid { grid-template-columns:1fr; } .metric-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width:480px) { .metric-grid { grid-template-columns:1fr; } .category-row { grid-template-columns:1fr 1.4fr 38px; } .inventory-table th:nth-child(3), .inventory-table td:nth-child(3) { display:none; } }

@@ -8,8 +8,13 @@
             <div id="auth-left">
                 <div class="auth-logo">
                     <a href="{{ url('/') }}">
-                        <img src="{{ asset('assets/compiled/svg/logo.svg') }}" alt="{{ config('app.name', 'Farmacia') }}">
+                        <img src="{{ asset('assets/images/logo-farmacia.jpg') }}" alt="Logo {{ config('app.name', 'Farmacia') }}">
                     </a>
+                </div>
+
+                <div class="auth-brand-caption">
+                    <span class="auth-brand-name">Confianza Farmacéutica</span>
+                    <p>Tú te sentirás vivaz con la confianza farmacéutica.</p>
                 </div>
 
                 <h1 class="auth-title">{{ __('Iniciar sesión') }}</h1>
@@ -99,7 +104,13 @@
         <div class="col-lg-7 d-none d-lg-block">
             <div
                 id="auth-right"
-                style="background-image: url('{{ asset('assets/compiled/png/4853433.png') }}'), linear-gradient(90deg, #2d499d, #3f5491);">
+                style="background-image: url('{{ asset('assets/compiled/png/4853433.png') }}'), linear-gradient(135deg, #0b0b0f, #4c1d95 52%, #8b5cf6);">
+                <div class="auth-right-content">
+                    <span class="auth-right-pill">Farmacia · Confianza · Vitalidad</span>
+                    <img src="{{ asset('assets/images/logo-farmacia.jpg') }}" alt="Logo {{ config('app.name', 'Farmacia') }}">
+                    <h2>Tú te sentirás vivaz</h2>
+                    <p>con la confianza farmacéutica.</p>
+                </div>
             </div>
         </div>
     </div>
