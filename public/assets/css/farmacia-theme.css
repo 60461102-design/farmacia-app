@@ -908,3 +908,57 @@ table .btn:hover,
 .tooltip {
     pointer-events: none !important;
 }
+/* =========================================================
+   MODO OSCURO (NEGRO + VIOLETA)
+   ========================================================= */
+html[data-bs-theme="dark"] {
+    --bs-body-bg: #0d0b14;
+    --bs-body-color: #f3f0ff;
+    --bs-card-bg: #161224;
+    --bs-border-color: #2d2547;
+}
+
+html[data-bs-theme="dark"] body {
+    color: #f3f0ff !important;
+    background-color: #0d0b14 !important;
+    background-image:
+        radial-gradient(ellipse 60% 45% at 12% 4%, rgba(139, 92, 246, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 40% at 92% 96%, rgba(109, 40, 217, 0.20) 0%, transparent 70%),
+        linear-gradient(155deg, #0d0b14 0%, #141022 46%, #1b1530 100%) !important;
+}
+
+html[data-bs-theme="dark"] #sidebar .sidebar-wrapper,
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .modal-content,
+html[data-bs-theme="dark"] .dropdown-menu {
+    background-color: #161224 !important;
+    color: #f3f0ff !important;
+    border-color: #2d2547 !important;
+}
+
+html[data-bs-theme="dark"] .table,
+html[data-bs-theme="dark"] .table td,
+html[data-bs-theme="dark"] .table th {
+    background-color: transparent !important;
+    color: #e9e4ff !important;
+    border-color: #2d2547 !important;
+}
+
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select {
+    background-color: #1f1933 !important;
+    color: #ffffff !important;
+    border-color: #3b305e !important;
+}
+
+html[data-bs-theme="dark"] h1,
+html[data-bs-theme="dark"] h2,
+html[data-bs-theme="dark"] h3,
+html[data-bs-theme="dark"] h4,
+html[data-bs-theme="dark"] h5,
+html[data-bs-theme="dark"] h6,
+html[data-bs-theme="dark"] .sidebar-link,
+html[data-bs-theme="dark"] .sidebar-title,
+html[data-bs-theme="dark"] label {
+    color: #f3f0ff !important;
+}
