@@ -896,3 +896,15 @@ html[data-bs-theme="dark"] .navbar.brand-navbar .navbar-brand {
     max-height: 200px;
   }
 }
+/* Quitar movimiento y parpadeo en botones de acciones */
+table .btn,
+table .btn:hover,
+.table .btn,
+.table .btn:hover {
+    transform: none !important;
+    transition: background-color 0.15s ease !important;
+}
+
+.tooltip {
+    pointer-events: none !important;
+}
