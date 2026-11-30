@@ -29,6 +29,10 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
   php artisan migrate --force --no-interaction
 fi
 
+if [ "${RUN_SEEDERS:-false}" = "true" ]; then
+  php artisan db:seed --force --no-interaction || true
+fi
+
 php artisan config:cache --no-interaction || true
 php artisan route:cache --no-interaction || true
 php artisan view:cache --no-interaction || true

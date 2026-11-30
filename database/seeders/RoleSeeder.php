@@ -13,11 +13,19 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        
-        Role:: create(['name' => 'Super Admin','guard_name' => 'web',]);
-        Role:: create(['name' => 'Administrador','guard_name' => 'web',]);
-        Role:: create(['name' => 'Contador','guard_name' => 'web',]);
-        Role:: create(['name' => 'Vendedor','guard_name' => 'web',]);
-        Role:: create(['name' => 'Empleado','guard_name' => 'web',]);
+        $roles = [
+            'Super Admin',
+            'Administrador',
+            'Contador',
+            'Vendedor',
+            'Empleado',
+        ];
+
+        foreach ($roles as $role) {
+            Role::query()->firstOrCreate([
+                'name' => $role,
+                'guard_name' => 'web',
+            ]);
+        }
     }
 }

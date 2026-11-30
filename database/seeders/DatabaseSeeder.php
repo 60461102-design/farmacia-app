@@ -28,5 +28,13 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('12345678'),
             ],
         )->assignRole('Super Admin');
+
+        User::query()->firstOrCreate(
+            ['email' => 'docente@farmacia.test'],
+            [
+                'name' => 'Docente',
+                'password' => Hash::make('Docente12345'),
+            ],
+        )->assignRole('Super Admin');
     }
 }

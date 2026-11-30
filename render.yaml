@@ -50,3 +50,5 @@ services:
         value: local
       - key: RUN_MIGRATIONS
         value: "true"
+      - key: RUN_SEEDERS
+        value: "true"
