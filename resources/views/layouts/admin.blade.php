@@ -155,6 +155,12 @@
 
     <script src="{{ asset('assets/compiled/js/app.js') }}"></script>
     @include('partials.flash-notifications')
+    <script>
+document.addEventListener('show.bs.modal', function (event) {
+    document.body.appendChild(event.target);
+});
+</script>
+
 </body>
 
 </html>
