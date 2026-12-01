@@ -220,6 +220,8 @@ class SucursalControllerTest extends TestCase
             ->assertSee('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', false)
             ->assertSee('&lt;script&gt;alert(&quot;address&quot;)&lt;/script&gt;', false)
             ->assertSee('&lt;script&gt;alert(&quot;phone&quot;)&lt;/script&gt;', false)
-            ->assertDontSee('<script>', false);
+            ->assertDontSee('Farmacia <script>', false)
+            ->assertDontSee('Calle <script>', false)
+            ->assertDontSee('<script>alert', false);
     }
 }
