@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AjusteController;
+use App\Http\Controllers\CatalogTransferController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DenominacionComunInternacionalController;
@@ -31,6 +32,16 @@ Route::get('/home', [DashboardController::class, 'index'])
 Route::get('/admin', [DashboardController::class, 'index'])
     ->name('admin.index')
     ->middleware('auth');
+
+// Importar / exportar catálogos en CSV (todos los módulos del panel).
+Route::middleware('auth')
+    ->prefix('admin/transferencias')
+    ->name('admin.transferencias.')
+    ->controller(CatalogTransferController::class)
+    ->group(function () {
+        Route::get('/{modulo}/exportar', 'export')->name('export');
+        Route::post('/{modulo}/importar', 'import')->name('import');
+    });
 
 // rutas para los ajustes
 Route::get('/admin/ajustes', [AjusteController::class, 'index'])->name('admin.ajustes.index')->middleware('auth');

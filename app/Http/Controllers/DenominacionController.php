@@ -19,6 +19,7 @@ class DenominacionController extends Controller
             ->when($busqueda !== '', function ($query) use ($busqueda): void {
                 $query->where(function ($query) use ($busqueda): void {
                     $query->where('nombre', 'like', "%{$busqueda}%")
+                        ->orWhere('descripcion', 'like', "%{$busqueda}%")
                         ->orWhereHas('denominacion', function ($query) use ($busqueda): void {
                             $query->where('nombre', 'like', "%{$busqueda}%");
                         });
@@ -57,7 +58,7 @@ class DenominacionController extends Controller
     }
 
     /**
-     * @return array{nombre: string, denominacion_id: int}
+     * @return array{nombre: string, denominacion_id: int, descripcion: string|null}
      */
     private function validatedData(Request $request, ?Sinonimia $sinonimia = null): array
     {
@@ -76,6 +77,7 @@ class DenominacionController extends Controller
                 Rule::exists('denominaciones_comunes_internacionales', 'id')
                     ->where('estado', 'activo'),
             ],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
         ]);
     }
 }

@@ -20,9 +20,12 @@
     @endif
 
     <section class="section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
             <div><h5>Formas farmacéuticas</h5><p class="text-muted small mb-0">Consulta y administra las formas disponibles para tus productos.</p></div>
-            <a href="#registrar-forma" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nueva forma</a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @include('admin.partials.transferencias', ['modulo' => 'formas-farmaceuticas'])
+                <a href="#registrar-forma" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nueva forma</a>
+            </div>
         </div>
         <div class="card">
             <div class="card-body">
@@ -75,53 +78,15 @@
                                                 <div class="col-12"><button class="btn btn-primary btn-sm">Guardar</button></div>
                                             </form>
                                         </details>
-                                        <button
-                                            class="btn btn-outline-danger btn-sm"
-                                            type="button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#deleteFormaModal-{{ $forma->id }}">
-                                            <i class="bi bi-trash-fill" aria-hidden="true"></i> Eliminar
-                                        </button>
+                                        <form method="POST" action="{{ route('admin.formas.destroy', $forma) }}" onsubmit="return confirm('¿Eliminar esta forma farmacéutica? Las formas con productos asociados no se pueden eliminar.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" @disabled($forma->productos_count > 0) title="{{ $forma->productos_count > 0 ? 'No se puede eliminar: tiene productos asociados' : 'Eliminar forma farmacéutica' }}">
+                                                <i class="bi bi-trash-fill" aria-hidden="true"></i> Eliminar
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
-                                <div
-                                    class="modal fade"
-                                    id="deleteFormaModal-{{ $forma->id }}"
-                                    tabindex="-1"
-                                    aria-labelledby="deleteFormaModalLabel-{{ $forma->id }}"
-                                    aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <form method="POST" action="{{ route('admin.formas.destroy', $forma) }}">
-                                                @csrf
-                                                @method('DELETE')
-                                                <div class="modal-header bg-danger text-white">
-                                                    <h5 class="modal-title" id="deleteFormaModalLabel-{{ $forma->id }}">
-                                                        <i class="bi bi-trash-fill me-2" aria-hidden="true"></i>Eliminar forma farmacéutica
-                                                    </h5>
-                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p class="mb-2">
-                                                        ¿Seguro que deseas eliminar <strong>{{ $forma->nombre }}</strong>{{ $forma->codigo ? ' ('.$forma->codigo.')' : '' }}?
-                                                    </p>
-                                                    <p class="text-danger mb-0">
-                                                        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-                                                        Las formas con productos asociados no se pueden eliminar.
-                                                    </p>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
-                                                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
-                                                    </button>
-                                                    <button type="submit" class="btn btn-danger" @disabled($forma->productos_count > 0)>
-                                                        <i class="bi bi-trash-fill me-1" aria-hidden="true"></i>Eliminar forma
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
                             @empty
                                 <tr><td colspan="7" class="text-center text-muted py-4">No hay formas farmacéuticas registradas.</td></tr>
                             @endforelse

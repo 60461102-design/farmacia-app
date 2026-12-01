@@ -9,6 +9,8 @@
         <p class="text-subtitle text-muted">Administra los empaques y formatos de los productos.</p>
     </div>
 
+    @include('admin.partials.transferencias', ['modulo' => 'presentaciones'])
+
     @if(session('success'))
         <div class="alert alert-success alert-dismissible show fade">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
     @endif

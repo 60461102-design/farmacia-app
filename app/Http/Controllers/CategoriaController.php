@@ -3,32 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class CategoriaController extends Controller
 {
     /**
      * Muestra la lista de categorías en la pantalla principal.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        $categorias = Categoria::all(); // Trae todas las categorías de la base de datos
-        return view('admin.categorias.index', compact('categorias'));
+        $busqueda = $request->string('buscar')->trim()->toString();
+
+        $categorias = Categoria::query()
+            ->withCount('productos')
+            ->when($busqueda !== '', function ($query) use ($busqueda): void {
+                $query->where(function ($query) use ($busqueda): void {
+                    $query->where('nombre', 'like', "%{$busqueda}%")
+                        ->orWhere('descripcion', 'like', "%{$busqueda}%");
+                });
+            })
+            ->orderBy('nombre')
+            ->get();
+
+        return view('admin.categorias.index', compact('categorias', 'busqueda'));
     }
 
     /**
      * Guarda una nueva categoría cuando se envía el formulario.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'nombre' => 'required|max:255',
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        Categoria::create([
-            'nombre' => $request->nombre,
-            'descripcion' => $request->descripcion,
-        ]);
+        Categoria::create($validated);
 
         return redirect()->route('admin.categorias.index')->with('success', 'Categoría creada correctamente.');
     }
@@ -36,16 +48,14 @@ class CategoriaController extends Controller
     /**
      * Actualiza los datos de una categoría existente.
      */
-    public function update(Request $request, Categoria $categoria)
+    public function update(Request $request, Categoria $categoria): RedirectResponse
     {
-        $request->validate([
-            'nombre' => 'required|max:255',
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $categoria->update([
-            'nombre' => $request->nombre,
-            'descripcion' => $request->descripcion,
-        ]);
+        $categoria->update($validated);
 
         return redirect()->route('admin.categorias.index')->with('success', 'Categoría actualizada correctamente.');
     }
@@ -53,13 +63,14 @@ class CategoriaController extends Controller
     /**
      * Elimina una categoría del sistema.
      */
-    public function destroy(Categoria $categoria)
+    public function destroy(Categoria $categoria): RedirectResponse
     {
         if ($categoria->productos()->count() > 0) {
             return redirect()->route('admin.categorias.index')->with('error', 'No se puede eliminar porque tiene productos asociados.');
         }
 
         $categoria->delete();
+
         return redirect()->route('admin.categorias.index')->with('success', 'Categoría eliminada correctamente.');
     }
 }

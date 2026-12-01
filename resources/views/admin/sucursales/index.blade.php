@@ -6,9 +6,12 @@
     <div class="page-heading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <h3 class="mb-0">Sucursales</h3>
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSucursalModal">
-                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Nueva sucursal
-            </button>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @include('admin.partials.transferencias', ['modulo' => 'sucursales'])
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSucursalModal">
+                    <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Nueva sucursal
+                </button>
+            </div>
         </div>
     </div>
 

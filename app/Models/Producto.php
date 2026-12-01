@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Producto extends Model
 {
@@ -24,13 +26,37 @@ class Producto extends Model
         'laboratorio_id',
         'forma_farmaceutica_id',
         'presentacion',
+        'concentacion',
+        'accion_terapeutica',
+        'unidad_medida',
+        'usa_receta',
+        'imagen',
         'sinonimia_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'precio' => 'decimal:2',
+            'stock' => 'integer',
+            'usa_receta' => 'boolean',
+        ];
+    }
 
     // Relación: Un producto pertenece a una Categoría
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function laboratorio(): BelongsTo
+    {
+        return $this->belongsTo(Laboratorio::class, 'laboratorio_id');
+    }
+
+    public function formaFarmaceutica(): BelongsTo
+    {
+        return $this->belongsTo(FormaFarmaceutica::class, 'forma_farmaceutica_id');
     }
 
     public function sinonimia(): BelongsTo
@@ -39,8 +65,24 @@ class Producto extends Model
     }
 
     // Relación: Un producto puede tener muchas Sinonimias
-    public function sinonimias()
+    public function sinonimias(): HasMany
     {
         return $this->hasMany(Sinonimia::class, 'producto_id');
+    }
+
+    /**
+     * URL pública de la imagen del producto (o null si no tiene).
+     */
+    public function getImagenUrlAttribute(): ?string
+    {
+        if (! $this->imagen) {
+            return null;
+        }
+
+        $path = str_starts_with($this->imagen, 'http')
+            ? $this->imagen
+            : Storage::disk('public')->url($this->imagen);
+
+        return $path;
     }
 }

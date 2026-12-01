@@ -6,9 +6,12 @@
     <div class="page-heading">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <h3 class="mb-0">Empleados</h3>
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createEmpleadoModal">
-                <i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>Nuevo empleado
-            </button>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @include('admin.partials.transferencias', ['modulo' => 'empleados'])
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createEmpleadoModal">
+                    <i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>Nuevo empleado
+                </button>
+            </div>
         </div>
     </div>
 

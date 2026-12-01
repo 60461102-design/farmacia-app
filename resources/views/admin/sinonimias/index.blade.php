@@ -9,6 +9,8 @@
         <p class="text-subtitle text-muted">Relaciona nombres alternativos con su denominación DCI.</p>
     </div>
 
+    @include('admin.partials.transferencias', ['modulo' => 'sinonimias'])
+
     @if(session('success'))
         <div class="alert alert-success alert-dismissible show fade">
             {{ session('success') }}
@@ -56,6 +58,9 @@
                     <div class="col-md-4">
                         <input class="form-control" name="nombre" value="{{ old('nombre') }}" placeholder="Sinonimia *" required>
                     </div>
+                    <div class="col-md-8">
+                        <input class="form-control" name="descripcion" value="{{ old('descripcion') }}" placeholder="Descripción o notas (opcional)">
+                    </div>
                     <div class="col-12">
                         <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar sinonimia</button>
                     </div>
@@ -70,13 +75,14 @@
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead>
-                            <tr><th>Sinonimia</th><th>Denominación DCI</th><th>Acciones</th></tr>
+                            <tr><th>Sinonimia</th><th>Denominación DCI</th><th>Descripción</th><th>Acciones</th></tr>
                         </thead>
                         <tbody>
                             @forelse($sinonimias as $sinonimia)
                                 <tr>
                                     <td>{{ $sinonimia->nombre }}</td>
                                     <td>{{ $sinonimia->denominacion?->nombre ?? 'Sin denominación asociada' }}</td>
+                                    <td class="text-muted small">{{ $sinonimia->descripcion ?: '—' }}</td>
                                     <td>
                                         <details class="mb-2">
                                             <summary class="text-primary" role="button">Editar</summary>
@@ -96,6 +102,9 @@
                                                     <input class="form-control" name="nombre" value="{{ $sinonimia->nombre }}" required>
                                                 </div>
                                                 <div class="col-12">
+                                                    <input class="form-control" name="descripcion" value="{{ $sinonimia->descripcion }}" placeholder="Descripción o notas">
+                                                </div>
+                                                <div class="col-12">
                                                     <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
                                                 </div>
                                             </form>
@@ -108,7 +117,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="3" class="text-center text-muted py-4">No hay sinonimias registradas.</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4">No hay sinonimias registradas.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
