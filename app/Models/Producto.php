@@ -79,10 +79,14 @@ class Producto extends Model
             return null;
         }
 
-        $path = str_starts_with($this->imagen, 'http')
-            ? $this->imagen
-            : Storage::disk('public')->url($this->imagen);
+        if (! str_starts_with($this->imagen, 'http')) {
+            if (! Storage::disk('public')->exists($this->imagen)) {
+                return null;
+            }
 
-        return $path;
+            return Storage::disk('public')->url($this->imagen);
+        }
+
+        return $this->imagen;
     }
 }
