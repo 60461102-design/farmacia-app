@@ -15,6 +15,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SucursalController;
 // CONTROLADOR DE CATEGORÍAS AGREGADO CORRECTAMENTE:
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -170,11 +171,15 @@ Route::middleware('auth')
     ->controller(ProductoController::class)
     ->group(function () {
         Route::get('/', 'index')->name('index');
+        Route::get('/{producto}/imagen', 'imagen')->name('imagen');
         Route::post('/', 'store')->name('store');
         Route::put('/{producto}', 'update')->name('update');
         Route::delete('/{producto}', 'destroy')->name('destroy');
     });
 Route::get('/cargar-datos', function () {
-    \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
+    abort_unless(app()->environment('local'), 404);
+
+    Artisan::call('db:seed', ['--force' => true]);
+
     return 'Listo, datos cargados';
 });

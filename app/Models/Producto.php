@@ -31,6 +31,8 @@ class Producto extends Model
         'unidad_medida',
         'usa_receta',
         'imagen',
+        'imagen_data',
+        'imagen_mime',
         'sinonimia_id',
     ];
 
@@ -71,22 +73,48 @@ class Producto extends Model
     }
 
     /**
-     * URL pública de la imagen del producto (o null si no tiene).
+     * URL de la imagen del producto.
+     *
+     * Prioriza la copia guardada en la base de datos para que la imagen siga
+     * disponible aunque el servidor borre los archivos (por ejemplo, en un
+     * despliegue con disco efímero). Si no existe esa copia, usa el archivo
+     * del disco público.
      */
     public function getImagenUrlAttribute(): ?string
     {
+        if (filled($this->imagen_data)) {
+            return route('admin.productos.imagen', [
+                'producto' => $this,
+                'v' => $this->updated_at?->timestamp,
+            ], false);
+        }
+
         if (! $this->imagen) {
             return null;
         }
 
-        if (! str_starts_with($this->imagen, 'http')) {
-            if (! Storage::disk('public')->exists($this->imagen)) {
-                return null;
-            }
-
-            return Storage::disk('public')->url($this->imagen);
+        if (str_starts_with($this->imagen, 'http')) {
+            return $this->imagen;
         }
 
-        return $this->imagen;
+        if (! Storage::disk('public')->exists($this->imagen)) {
+            return null;
+        }
+
+        return '/storage/'.ltrim($this->imagen, '/');
+    }
+
+    /**
+     * Contenido binario de la imagen guardada en la base de datos.
+     */
+    public function getImagenBinariaAttribute(): ?string
+    {
+        if (blank($this->imagen_data)) {
+            return null;
+        }
+
+        $binaria = base64_decode((string) $this->imagen_data, true);
+
+        return $binaria === false ? null : $binaria;
     }
 }

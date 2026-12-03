@@ -72,7 +72,59 @@ class ProductoControllerTest extends TestCase
         $this->assertTrue($producto->usa_receta);
         $this->assertSame($laboratorio->id, $producto->laboratorio_id);
         $this->assertNotNull($producto->imagen);
+        $this->assertNotNull($producto->imagen_data);
+        $this->assertContains($producto->imagen_mime, ['image/webp', 'image/jpeg']);
         Storage::disk('public')->assertExists($producto->imagen);
+
+        $imagen = $this->get(route('admin.productos.imagen', $producto));
+
+        $imagen->assertOk();
+        $imagen->assertHeader('content-type', $producto->imagen_mime);
+        $this->assertNotEmpty($imagen->getContent());
+    }
+
+    public function test_product_image_is_served_from_database_when_the_file_no_longer_exists(): void
+    {
+        Storage::fake('public');
+
+        $categoria = Categoria::create(['nombre' => 'Analgésicos']);
+        $forma = FormaFarmaceutica::create(['nombre' => 'Tableta', 'estado' => 'activo']);
+        $laboratorio = Laboratorio::create(['nombre' => 'Laboratorio Central', 'estado' => 'activo']);
+
+        $binaria = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $producto = Producto::create([
+            'nombre' => 'Paracetamol',
+            'nombre_comercial' => 'Panadol',
+            'codigo_producto' => 'MED-PAR-002',
+            'precio' => 10,
+            'stock' => 5,
+            'categoria_id' => $categoria->id,
+            'forma_farmaceutica_id' => $forma->id,
+            'laboratorio_id' => $laboratorio->id,
+            'imagen' => 'productos/ya-no-existe.png',
+            'imagen_data' => base64_encode($binaria),
+            'imagen_mime' => 'image/png',
+        ]);
+
+        $this->actingAs(User::factory()->create());
+
+        $this->assertStringContainsString(
+            route('admin.productos.imagen', $producto, false),
+            $producto->imagen_url,
+        );
+
+        Storage::disk('public')->assertMissing('productos/ya-no-existe.png');
+
+        $response = $this->get(route('admin.productos.imagen', $producto));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'image/png');
+        $this->assertSame($binaria, $response->getContent());
+
+        $this->get(route('admin.productos.index'))
+            ->assertOk()
+            ->assertSee(route('admin.productos.imagen', $producto, false), false);
     }
 
     public function test_product_can_be_updated_and_image_replaced(): void

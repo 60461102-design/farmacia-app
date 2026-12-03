@@ -11,6 +11,8 @@ use App\Models\Sinonimia;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -75,7 +77,7 @@ class ProductoController extends Controller
 
         $producto = Producto::create([
             ...$this->attributes($validated, $sinonimia),
-            'imagen' => $this->storeImage($request),
+            ...$this->imageAttributes($request),
         ]);
 
         return redirect()
@@ -90,12 +92,27 @@ class ProductoController extends Controller
 
         $producto->update([
             ...$this->attributes($validated, $sinonimia),
-            'imagen' => $this->storeImage($request, $producto),
+            ...$this->imageAttributes($request, $producto),
         ]);
 
         return redirect()
             ->route('admin.productos.index')
             ->with('success', 'Producto actualizado correctamente.');
+    }
+
+    /**
+     * Entrega la imagen del producto guardada en la base de datos.
+     */
+    public function imagen(Producto $producto): Response
+    {
+        $binaria = $producto->imagen_binaria;
+
+        abort_if($binaria === null, 404);
+
+        return response($binaria, 200, [
+            'Content-Type' => $producto->imagen_mime ?: 'image/jpeg',
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
     }
 
     public function destroy(Producto $producto): RedirectResponse
@@ -150,7 +167,7 @@ class ProductoController extends Controller
             'usa_receta' => ['nullable', 'boolean'],
             'precio' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
         ]);
     }
 
@@ -180,16 +197,85 @@ class ProductoController extends Controller
         ];
     }
 
-    private function storeImage(Request $request, ?Producto $producto = null): ?string
+    /**
+     * Guarda la imagen en el disco y también una copia en la base de datos,
+     * para que se siga mostrando aunque el servidor borre los archivos.
+     *
+     * @return array<string, string|null>
+     */
+    private function imageAttributes(Request $request, ?Producto $producto = null): array
     {
         if (! $request->hasFile('imagen')) {
-            return $producto?->imagen;
+            return [];
         }
+
+        $archivo = $request->file('imagen');
+
+        if ($archivo === null) {
+            return [];
+        }
+
+        $contenido = $this->optimizarImagen($archivo);
+        $ruta = $archivo->store('productos', 'public');
 
         if ($producto?->imagen && ! str_starts_with($producto->imagen, 'http')) {
             Storage::disk('public')->delete($producto->imagen);
         }
 
-        return $request->file('imagen')?->store('productos', 'public');
+        return [
+            'imagen' => $ruta,
+            'imagen_data' => $contenido['data'],
+            'imagen_mime' => $contenido['mime'],
+        ];
+    }
+
+    /**
+     * Reduce y comprime la imagen para guardarla como base64 en la base de datos.
+     *
+     * @return array{data: string, mime: string}
+     */
+    private function optimizarImagen(UploadedFile $archivo): array
+    {
+        $original = @file_get_contents($archivo->getRealPath());
+        $fuente = $original === false ? false : @imagecreatefromstring($original);
+
+        if ($fuente === false) {
+            return [
+                'data' => base64_encode($original === false ? '' : $original),
+                'mime' => $archivo->getMimeType() ?: 'image/jpeg',
+            ];
+        }
+
+        $ancho = imagesx($fuente);
+        $alto = imagesy($fuente);
+        $limite = 900;
+        $escala = min(1, $limite / max($ancho, $alto));
+        $nuevoAncho = max(1, (int) round($ancho * $escala));
+        $nuevoAlto = max(1, (int) round($alto * $escala));
+
+        $lienzo = imagecreatetruecolor($nuevoAncho, $nuevoAlto);
+        $blanco = imagecolorallocate($lienzo, 255, 255, 255);
+        imagefilledrectangle($lienzo, 0, 0, $nuevoAncho, $nuevoAlto, $blanco);
+        imagecopyresampled($lienzo, $fuente, 0, 0, 0, 0, $nuevoAncho, $nuevoAlto, $ancho, $alto);
+
+        ob_start();
+
+        if (function_exists('imagewebp')) {
+            imagewebp($lienzo, null, 82);
+            $mime = 'image/webp';
+        } else {
+            imagejpeg($lienzo, null, 84);
+            $mime = 'image/jpeg';
+        }
+
+        $binaria = ob_get_clean();
+
+        imagedestroy($lienzo);
+        imagedestroy($fuente);
+
+        return [
+            'data' => base64_encode($binaria === false ? '' : $binaria),
+            'mime' => $mime,
+        ];
     }
 }

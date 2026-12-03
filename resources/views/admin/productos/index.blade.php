@@ -277,8 +277,8 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="imagenProducto" class="form-label">Imagen del producto</label>
-                            <input id="imagenProducto" type="file" name="imagen" class="form-control" accept="image/png,image/jpeg,image/webp" data-role="imagen-input">
-                            <small class="text-muted">JPG, PNG o WebP. Máximo 4 MB.</small>
+                            <input id="imagenProducto" type="file" name="imagen" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" data-role="imagen-input">
+                            <small class="text-muted">JPG, PNG, WebP o GIF. Máximo 4 MB.</small>
                         </div>
                         <div class="col-md-6 mb-3 d-flex align-items-center gap-3">
                             <div class="form-check form-switch mt-4">
@@ -396,7 +396,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Imagen del producto</label>
-                                <input type="file" name="imagen" class="form-control" accept="image/png,image/jpeg,image/webp" data-role="imagen-input">
+                                <input type="file" name="imagen" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" data-role="imagen-input">
                                 <small class="text-muted">Déjalo vacío para conservar la imagen actual.</small>
                             </div>
                             <div class="col-md-6 mb-3">
