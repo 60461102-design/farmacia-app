@@ -1,0 +1,199 @@
+%% Diagrama entidad-relación - Base de datos "farmacia" (MySQL 8.4.7)
+%% Módulos: SEGURIDAD, CATÁLOGO FARMACÉUTICO, ORGANIZACIÓN y SISTEMA.
+erDiagram
+    USERS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        timestamp email_verified_at
+        varchar password
+        varchar remember_token
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ROLES {
+        bigint id PK
+        varchar name
+        varchar guard_name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PERMISSIONS {
+        bigint id PK
+        varchar name
+        varchar guard_name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MODEL_HAS_ROLES {
+        bigint role_id PK, FK
+        varchar model_type PK
+        bigint model_id PK
+    }
+
+    MODEL_HAS_PERMISSIONS {
+        bigint permission_id PK, FK
+        varchar model_type PK
+        bigint model_id PK
+    }
+
+    ROLE_HAS_PERMISSIONS {
+        bigint permission_id PK, FK
+        bigint role_id PK, FK
+    }
+
+    CATEGORIAS {
+        bigint id PK
+        varchar nombre
+        text descripcion
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    LABORATORIOS {
+        bigint id PK
+        varchar nombre
+        varchar persona_contacto
+        varchar direccion
+        varchar telefono
+        varchar email
+        text descripcion
+        enum estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    FORMAS_FARMACEUTICAS {
+        bigint id PK
+        varchar codigo
+        varchar nombre
+        text descripcion
+        enum estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRESENTACIONES {
+        bigint id PK
+        varchar nombre UK
+        text descripcion
+        varchar estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    DENOMINACIONES_COMUNES_INTERNACIONALES {
+        bigint id PK
+        varchar nombre
+        text descripcion
+        varchar estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SINONIMIAS {
+        bigint id PK
+        varchar nombre
+        text descripcion
+        bigint producto_id FK
+        bigint denominacion_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRODUCTOS {
+        bigint id PK
+        varchar nombre
+        varchar nombre_comercial
+        text descripcion
+        bigint sinonimia_id FK
+        decimal precio
+        int stock
+        varchar codigo_producto
+        varchar codigo_barra
+        varchar presentacion
+        varchar concentacion
+        varchar accion_terapeutica
+        varchar unidad_medida
+        tinyint usa_receta
+        varchar imagen
+        longtext imagen_data
+        varchar imagen_mime
+        bigint categoria_id FK
+        bigint forma_farmaceutica_id FK
+        bigint laboratorio_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SUCURSALES {
+        int id PK
+        varchar nombre
+        text direccion
+        varchar telefono
+        tinyint estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    EMPLEADOS {
+        int id PK
+        bigint usuario_id FK
+        int sucursal_id FK
+        varchar nombres
+        varchar apellidos
+        enum tipo_doc
+        varchar numero_doc UK
+        varchar telefono
+        text direccion
+        varchar profesion
+        date fecha_nacimiento
+        enum genero
+        varchar avatar
+        enum estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    AJUSTES {
+        bigint id PK
+        varchar nombre
+        varchar descripcion
+        varchar direccion
+        varchar telefono
+        varchar email
+        varchar divisa
+        varchar logo
+        varchar web
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    MIGRATIONS {
+        int id PK
+        varchar migration
+        int batch
+    }
+
+    %% SEGURIDAD (Spatie)
+    USERS ||--o{ MODEL_HAS_ROLES : "tiene roles"
+    ROLES ||--o{ MODEL_HAS_ROLES : "asignado a"
+    USERS ||--o{ MODEL_HAS_PERMISSIONS : "permisos directos"
+    PERMISSIONS ||--o{ MODEL_HAS_PERMISSIONS : "asignado a"
+    ROLES ||--o{ ROLE_HAS_PERMISSIONS : "agrupa"
+    PERMISSIONS ||--o{ ROLE_HAS_PERMISSIONS : "pertenece a"
+
+    %% CATÁLOGO FARMACÉUTICO
+    CATEGORIAS ||--o{ PRODUCTOS : "clasifica"
+    LABORATORIOS ||--o{ PRODUCTOS : "fabrica"
+    FORMAS_FARMACEUTICAS ||--o{ PRODUCTOS : "forma"
+    SINONIMIAS ||--o| PRODUCTOS : "sinonimia principal"
+    PRODUCTOS ||--o{ SINONIMIAS : "alias"
+    DENOMINACIONES_COMUNES_INTERNACIONALES ||--o{ SINONIMIAS : "denominación"
+
+    %% ORGANIZACIÓN
+    USERS ||--o| EMPLEADOS : "perfil laboral"
+    SUCURSALES ||--o{ EMPLEADOS : "tiene"

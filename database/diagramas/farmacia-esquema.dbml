@@ -1,0 +1,261 @@
+// ============================================================
+//  FARMACIA - Esquema de base de datos (MySQL 8.4.7)
+//  Pégalo en https://dbdiagram.io para verlo y exportarlo.
+//  Ordenado por módulos: Seguridad, Catálogo, Organización.
+// ============================================================
+
+// -------------------- SEGURIDAD --------------------
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table roles {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  guard_name varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (name, guard_name) [unique]
+  }
+}
+
+Table permissions {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  guard_name varchar(255) [not null]
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (name, guard_name) [unique]
+  }
+}
+
+Table model_has_roles {
+  role_id bigint [not null]
+  model_type varchar(255) [not null]
+  model_id bigint [not null]
+
+  indexes {
+    (role_id, model_type, model_id) [pk]
+    (model_type, model_id)
+  }
+}
+
+Table model_has_permissions {
+  permission_id bigint [not null]
+  model_type varchar(255) [not null]
+  model_id bigint [not null]
+
+  indexes {
+    (permission_id, model_type, model_id) [pk]
+    (model_type, model_id)
+  }
+}
+
+Table role_has_permissions {
+  permission_id bigint [not null]
+  role_id bigint [not null]
+
+  indexes {
+    (permission_id, role_id) [pk]
+  }
+}
+
+// -------------------- CATÁLOGO FARMACÉUTICO --------------------
+
+Table categorias {
+  id bigint [pk, increment]
+  nombre varchar(150) [not null]
+  descripcion text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table laboratorios {
+  id bigint [pk, increment]
+  nombre varchar(255) [not null]
+  persona_contacto varchar(255)
+  direccion varchar(255)
+  telefono varchar(50)
+  email varchar(255)
+  descripcion text
+  estado enum('activo','inactivo') [not null, default: 'activo']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table formas_farmaceuticas {
+  id bigint [pk, increment]
+  codigo varchar(30)
+  nombre varchar(255) [not null]
+  descripcion text
+  estado enum('activo','inactivo') [not null, default: 'activo']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table presentaciones {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null, unique]
+  descripcion text
+  estado varchar(20) [not null, default: 'activo']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table denominaciones_comunes_internacionales {
+  id bigint [pk, increment]
+  nombre varchar(255) [not null]
+  descripcion text
+  estado varchar(20) [not null, default: 'activo']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table sinonimias {
+  id bigint [pk, increment]
+  nombre varchar(255) [not null]
+  descripcion text
+  producto_id bigint
+  denominacion_id bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table productos {
+  id bigint [pk, increment]
+  nombre varchar(255) [not null]
+  nombre_comercial varchar(255)
+  descripcion text
+  sinonimia_id bigint
+  precio decimal(10,2) [not null]
+  stock int [not null]
+  codigo_producto varchar(50)
+  codigo_barra varchar(50)
+  presentacion varchar(100) [note: 'Nombre de la presentación (texto)']
+  concentacion varchar(100)
+  accion_terapeutica varchar(255)
+  unidad_medida varchar(50)
+  usa_receta tinyint(1) [not null, default: 0]
+  imagen varchar(255)
+  imagen_data longtext [note: 'Copia base64 de la imagen (respaldo)']
+  imagen_mime varchar(100)
+  categoria_id bigint [not null]
+  forma_farmaceutica_id bigint [not null]
+  laboratorio_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// -------------------- ORGANIZACIÓN --------------------
+
+Table sucursales {
+  id int [pk, increment]
+  nombre varchar(150) [not null]
+  direccion text [not null]
+  telefono varchar(50)
+  estado tinyint(1) [not null, default: 1]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table empleados {
+  id int [pk, increment]
+  usuario_id bigint [not null]
+  sucursal_id int [not null]
+  nombres varchar(255) [not null]
+  apellidos varchar(255) [not null]
+  tipo_doc enum('CI','DNI','RUC','PASAPORTE','OTRO') [not null]
+  numero_doc varchar(50) [not null, unique]
+  telefono varchar(50)
+  direccion text [not null]
+  profesion varchar(150) [not null]
+  fecha_nacimiento date [not null]
+  genero enum('M','F') [not null]
+  avatar varchar(255)
+  estado enum('activo','inactivo') [not null, default: 'activo']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table ajustes {
+  id bigint [pk, increment]
+  nombre varchar(255) [not null]
+  descripcion varchar(255)
+  direccion varchar(255) [not null]
+  telefono varchar(255) [not null]
+  email varchar(255) [not null]
+  divisa varchar(255) [not null]
+  logo varchar(255)
+  web varchar(255)
+  created_at timestamp
+  updated_at timestamp
+}
+
+// -------------------- SISTEMA --------------------
+
+Table migrations {
+  id int [pk, increment]
+  migration varchar(255) [not null]
+  batch int [not null]
+}
+
+// -------------------- RELACIONES --------------------
+
+Ref: model_has_roles.role_id > roles.id
+Ref: model_has_permissions.permission_id > permissions.id
+Ref: role_has_permissions.permission_id > permissions.id
+Ref: role_has_permissions.role_id > roles.id
+
+Ref: productos.categoria_id > categorias.id
+Ref: productos.laboratorio_id > laboratorios.id
+Ref: productos.forma_farmaceutica_id > formas_farmaceuticas.id
+Ref: productos.sinonimia_id > sinonimias.id
+
+Ref: sinonimias.producto_id > productos.id
+Ref: sinonimias.denominacion_id > denominaciones_comunes_internacionales.id
+
+Ref: empleados.usuario_id > users.id
+Ref: empleados.sucursal_id > sucursales.id
+
+// -------------------- GRUPOS VISUALES --------------------
+
+TableGroup seguridad {
+  users
+  roles
+  permissions
+  model_has_roles
+  model_has_permissions
+  role_has_permissions
+}
+
+TableGroup catalogo_farmaceutico {
+  categorias
+  laboratorios
+  formas_farmaceuticas
+  presentaciones
+  denominaciones_comunes_internacionales
+  sinonimias
+  productos
+}
+
+TableGroup organizacion {
+  sucursales
+  empleados
+  ajustes
+}
+
+TableGroup sistema {
+  migrations
+}
